@@ -1,48 +1,190 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-tema="koyu">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12151c">
 <title>Dolap Takip</title>
 <style>
-  body { font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 12px; }
-  h1 { font-size: 22px; }
-  .uyari { background: #fde2e2; border: 1px solid #e07070; padding: 8px; border-radius: 6px; margin-bottom: 12px; }
-  .uyari h2 { margin: 0 0 6px; font-size: 16px; color: #a00; }
-  .sekmeler button { padding: 8px 12px; margin-right: 4px; }
-  .sekmeler button.aktif { background: #333; color: #fff; }
-  form { display: grid; gap: 6px; margin: 12px 0; }
-  input, select, button { padding: 8px; font-size: 16px; }
-  .malzeme { border-bottom: 1px solid #ddd; padding: 8px 0; display: flex; justify-content: space-between; gap: 8px; }
-  .kucuk { color: #666; font-size: 13px; }
-  .btnlar button { margin-left: 4px; }
+  :root {
+    --arka: #f4f6fb; --kart: #ffffff; --kart2: #eef1f8; --yazi: #1b2030; --soluk: #6b7388;
+    --cizgi: #e2e6f0; --vurgu: #4f7cff; --vurgu-yazi: #ffffff;
+    --kirmizi: #e5484d; --kirmizi-arka: #fde8e8; --turuncu: #e8890c; --turuncu-arka: #fff1dc;
+    --yesil: #2fa56a; --golge: 0 2px 10px rgba(30,40,80,.08);
+  }
+  html[data-tema="koyu"] {
+    --arka: #12151c; --kart: #1c212c; --kart2: #252b38; --yazi: #eef1f8; --soluk: #9aa3b8;
+    --cizgi: #2c3342; --vurgu: #6c8dff; --vurgu-yazi: #0e1220;
+    --kirmizi: #ff6b70; --kirmizi-arka: #3a1f22; --turuncu: #ffb13d; --turuncu-arka: #3a2c14;
+    --yesil: #4cd694; --golge: 0 2px 12px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--arka); color: var(--yazi);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    transition: background .2s, color .2s;
+  }
+  .kap { max-width: 640px; margin: 0 auto; padding: 0 14px; }
+  header {
+    position: sticky; top: 0; z-index: 10; background: var(--arka);
+    padding: calc(12px + env(safe-area-inset-top)) 0 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  h1 { font-size: 24px; margin: 0; }
+  .ust-btnlar { display: flex; gap: 8px; }
+  .ikon-btn {
+    width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--cizgi);
+    background: var(--kart); color: var(--yazi); font-size: 20px; cursor: pointer;
+  }
+  .uyari-kutu {
+    background: var(--kirmizi-arka); border: 1px solid var(--kirmizi);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
+  }
+  .uyari-kutu h2 { margin: 0 0 6px; font-size: 15px; color: var(--kirmizi); }
+  .uyari-kutu div { font-size: 14px; padding: 2px 0; }
+  .arama {
+    width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--cizgi);
+    background: var(--kart); color: var(--yazi); font-size: 16px; margin-bottom: 12px;
+  }
+  .ozet { display: flex; gap: 8px; margin-bottom: 12px; }
+  .ozet div {
+    flex: 1; background: var(--kart); border-radius: 12px; padding: 10px;
+    text-align: center; box-shadow: var(--golge); font-size: 12px; color: var(--soluk);
+  }
+  .ozet b { display: block; font-size: 20px; color: var(--yazi); }
+  .kart {
+    background: var(--kart); border-radius: 16px; padding: 12px; margin-bottom: 10px;
+    box-shadow: var(--golge); display: flex; gap: 12px; align-items: center;
+  }
+  .emoji {
+    width: 52px; height: 52px; flex-shrink: 0; border-radius: 14px; background: var(--kart2);
+    display: flex; align-items: center; justify-content: center; font-size: 28px;
+  }
+  .bilgi { flex: 1; min-width: 0; }
+  .bilgi strong { font-size: 16px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .miktar { color: var(--vurgu); font-weight: 600; font-size: 14px; }
+  .kucuk { color: var(--soluk); font-size: 12px; margin-top: 2px; }
+  .etiket {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 99px; margin: 4px 4px 0 0;
+  }
+  .etiket.kirmizi { background: var(--kirmizi-arka); color: var(--kirmizi); }
+  .etiket.turuncu { background: var(--turuncu-arka); color: var(--turuncu); }
+  .etiket.yesil { background: var(--kart2); color: var(--yesil); }
+  .islem { display: flex; flex-direction: column; gap: 6px; }
+  .islem button {
+    width: 44px; height: 38px; border-radius: 10px; border: 1px solid var(--cizgi);
+    background: var(--kart2); color: var(--yazi); font-size: 15px; cursor: pointer;
+  }
+  .islem button.sil { color: var(--kirmizi); }
+  .bos { text-align: center; color: var(--soluk); padding: 40px 0; }
+  .bos span { font-size: 48px; display: block; }
+
+  /* Alt sekme çubuğu */
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--kart);
+    border-top: 1px solid var(--cizgi); display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav button {
+    flex: 1; padding: 10px 0 8px; border: 0; background: none; color: var(--soluk);
+    font-size: 12px; cursor: pointer;
+  }
+  nav button span { display: block; font-size: 22px; }
+  nav button.aktif { color: var(--vurgu); font-weight: 700; }
+
+  /* Ekleme penceresi */
+  .fab {
+    position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 25;
+    width: 58px; height: 58px; border-radius: 50%; border: 0; font-size: 30px;
+    background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: 0 4px 14px rgba(0,0,0,.35); cursor: pointer;
+  }
+  .perde {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 30;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .perde.acik { display: flex; }
+  .sayfa {
+    background: var(--kart); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto;
+    border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+  .sayfa h3 { margin: 0 0 12px; font-size: 18px; }
+  form { display: grid; gap: 10px; }
+  label { font-size: 12px; color: var(--soluk); display: grid; gap: 4px; }
+  input, select {
+    width: 100%; padding: 12px; font-size: 16px; border-radius: 12px;
+    border: 1px solid var(--cizgi); background: var(--kart2); color: var(--yazi);
+  }
+  .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ana-btn {
+    padding: 14px; border: 0; border-radius: 12px; background: var(--vurgu);
+    color: var(--vurgu-yazi); font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .ikinci-btn {
+    padding: 12px; border: 1px solid var(--cizgi); border-radius: 12px;
+    background: none; color: var(--soluk); font-size: 15px; cursor: pointer;
+  }
+  .emoji-onizleme { font-size: 34px; text-align: center; }
 </style>
 </head>
 <body>
-<h1 id="baslik">Dolap Takip</h1>
-<div id="uyarilar"></div>
-<div class="sekmeler" id="sekmeler"></div>
+<div class="kap">
+  <header>
+    <h1 id="baslik">Dolap Takip</h1>
+    <div class="ust-btnlar">
+      <button class="ikon-btn" id="temaBtn" aria-label="Tema değiştir">🌙</button>
+    </div>
+  </header>
+  <div id="uyarilar"></div>
+  <div class="ozet" id="ozet"></div>
+  <input class="arama" id="arama" type="search" placeholder="🔍 Ara...">
+  <div id="liste"></div>
+</div>
 
-<form id="form">
-  <input id="ad" placeholder="Malzeme adı" required>
-  <input id="miktar" type="number" step="any" placeholder="Miktar" required>
-  <select id="birim">
-    <option>adet</option><option>kg</option><option>gr</option><option>litre</option><option>paket</option>
-  </select>
-  <label class="kucuk">Son kullanma tarihi <input id="skt" type="date"></label>
-  <input id="fiyat" type="number" step="any" placeholder="Ödenen tutar (isteğe bağlı)">
-  <input id="altSinir" type="number" step="any" placeholder="Alt sınır (isteğe bağlı)">
-  <button type="submit">Ekle</button>
-</form>
+<button class="fab" id="fab" aria-label="Ürün ekle">+</button>
+<nav id="sekmeler"></nav>
 
-<div id="liste"></div>
+<div class="perde" id="perde">
+  <div class="sayfa">
+    <h3>Yeni ürün</h3>
+    <form id="form">
+      <div class="emoji-onizleme" id="emojiOnizleme">📦</div>
+      <label>Malzeme adı
+        <input id="ad" placeholder="Örn: Süt, Tavuk, Peynir" required autocomplete="off">
+      </label>
+      <div class="iki">
+        <label>Miktar
+          <input id="miktar" type="number" step="any" inputmode="decimal" placeholder="1" required>
+        </label>
+        <label>Birim
+          <select id="birim">
+            <option>adet</option><option>kg</option><option>gr</option><option>litre</option><option>paket</option>
+          </select>
+        </label>
+      </div>
+      <label>Son kullanma tarihi
+        <input id="skt" type="date">
+      </label>
+      <div class="iki">
+        <label>Ödenen tutar (isteğe bağlı)
+          <input id="fiyat" type="number" step="any" inputmode="decimal">
+        </label>
+        <label>Alt sınır (isteğe bağlı)
+          <input id="altSinir" type="number" step="any" inputmode="decimal">
+        </label>
+      </div>
+      <button type="submit" class="ana-btn">Ekle</button>
+      <button type="button" class="ikinci-btn" id="iptal">Vazgeç</button>
+    </form>
+  </div>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-// BURAYI KENDİ FIREBASE AYARLARINLA DEĞİŞTİR
 const firebaseConfig = {
   apiKey: "AIzaSyCduHouiXS341XKoqrmqLGC6xKU8JxaNl4",
   authDomain: "dolap-takip-app.firebaseapp.com",
@@ -50,27 +192,76 @@ const firebaseConfig = {
   appId: "1:509594249807:web:58bf02964931059d9a583a"
 };
 
-
 const db = getFirestore(initializeApp(firebaseConfig));
-const DOLAPLAR = { buzdolabi: "Buzdolabı", difriz: "Difriz", dolap: "Dolap" };
+const DOLAPLAR = {
+  buzdolabi: { ad: "Buzdolabı", ikon: "🧊" },
+  difriz: { ad: "Difriz", ikon: "❄️" },
+  dolap: { ad: "Dolap", ikon: "🗄️" }
+};
+
+// Ürün adından emoji bul
+const EMOJILER = [
+  ["süt", "🥛"], ["yoğurt", "🥣"], ["ayran", "🥛"], ["peynir", "🧀"], ["yumurta", "🥚"],
+  ["tereyağ", "🧈"], ["tavuk", "🍗"], ["piliç", "🍗"], ["et", "🥩"], ["kıyma", "🥩"],
+  ["köfte", "🍖"], ["sucuk", "🌭"], ["salam", "🌭"], ["balık", "🐟"], ["somon", "🐟"],
+  ["karides", "🦐"], ["ekmek", "🍞"], ["simit", "🥯"], ["pizza", "🍕"], ["hamburger", "🍔"],
+  ["domates", "🍅"], ["salatalık", "🥒"], ["biber", "🫑"], ["patlıcan", "🍆"], ["havuç", "🥕"],
+  ["patates", "🥔"], ["soğan", "🧅"], ["sarımsak", "🧄"], ["marul", "🥬"], ["ıspanak", "🥬"],
+  ["brokoli", "🥦"], ["mantar", "🍄"], ["mısır", "🌽"], ["limon", "🍋"], ["elma", "🍎"],
+  ["muz", "🍌"], ["portakal", "🍊"], ["mandalina", "🍊"], ["çilek", "🍓"], ["üzüm", "🍇"],
+  ["karpuz", "🍉"], ["armut", "🍐"], ["şeftali", "🍑"], ["kiraz", "🍒"], ["avokado", "🥑"],
+  ["makarna", "🍝"], ["pirinç", "🍚"], ["bulgur", "🍚"], ["un", "🌾"], ["şeker", "🍬"],
+  ["tuz", "🧂"], ["yağ", "🫒"], ["zeytin", "🫒"], ["bal", "🍯"], ["reçel", "🍓"],
+  ["çikolata", "🍫"], ["bisküvi", "🍪"], ["kek", "🍰"], ["dondurma", "🍦"], ["su", "💧"],
+  ["meyve suyu", "🧃"], ["kola", "🥤"], ["gazoz", "🥤"], ["çay", "🍵"], ["kahve", "☕"],
+  ["bira", "🍺"], ["şarap", "🍷"], ["salça", "🥫"], ["konserve", "🥫"], ["nohut", "🫘"],
+  ["fasulye", "🫘"], ["mercimek", "🫘"], ["ceviz", "🌰"], ["fındık", "🌰"], ["badem", "🌰"]
+];
+function emojiBul(ad) {
+  const a = (ad || "").toLocaleLowerCase("tr");
+  // Uzun anahtar kelimeler önce denensin ("meyve suyu" > "su")
+  const sirali = [...EMOJILER].sort((x, y) => y[0].length - x[0].length);
+  for (const [k, e] of sirali) if (a.includes(k)) return e;
+  return "📦";
+}
 
 const params = new URLSearchParams(location.search);
 let aktif = params.get("dolap") in DOLAPLAR ? params.get("dolap") : "buzdolabi";
 let hepsi = [];
+let aramaMetni = "";
 
-// Kim ekliyor? İlk açılışta bir kere sorulur.
+// Tema
+let tema = localStorage.getItem("tema")
+  || (matchMedia("(prefers-color-scheme: light)").matches ? "acik" : "koyu");
+function temaUygula() {
+  document.documentElement.dataset.tema = tema;
+  document.getElementById("temaBtn").textContent = tema === "koyu" ? "☀️" : "🌙";
+  document.querySelector('meta[name="theme-color"]').content = tema === "koyu" ? "#12151c" : "#f4f6fb";
+}
+document.getElementById("temaBtn").onclick = () => {
+  tema = tema === "koyu" ? "acik" : "koyu";
+  localStorage.setItem("tema", tema);
+  temaUygula();
+};
+temaUygula();
+
+// Kullanıcı
 let kullanici = localStorage.getItem("kullanici");
 if (!kullanici) {
   kullanici = prompt("Adın nedir?") || "Bilinmeyen";
   localStorage.setItem("kullanici", kullanici);
 }
 
+function kacla(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function sekmeleriCiz() {
   const el = document.getElementById("sekmeler");
   el.innerHTML = "";
-  for (const [k, ad] of Object.entries(DOLAPLAR)) {
+  for (const [k, d] of Object.entries(DOLAPLAR)) {
     const b = document.createElement("button");
-    b.textContent = ad;
+    b.innerHTML = `<span>${d.ikon}</span>${d.ad}`;
     if (k === aktif) b.className = "aktif";
     b.onclick = () => { aktif = k; sekmeleriCiz(); ciz(); };
     el.appendChild(b);
@@ -78,65 +269,105 @@ function sekmeleriCiz() {
 }
 
 function gunFarki(tarihStr) {
-  const bugun = new Date(); bugun.setHours(0,0,0,0);
-  return Math.round((new Date(tarihStr) - bugun) / 86400000);
+  const bugun = new Date(); bugun.setHours(0, 0, 0, 0);
+  const [y, a, g] = tarihStr.split("-").map(Number);
+  return Math.round((new Date(y, a - 1, g) - bugun) / 86400000);
 }
 
 function ciz() {
-  document.getElementById("baslik").textContent = DOLAPLAR[aktif];
+  document.getElementById("baslik").textContent = DOLAPLAR[aktif].ikon + " " + DOLAPLAR[aktif].ad;
 
   // Uyarılar tüm dolapları kapsar
   const uyarilar = [];
   for (const m of hepsi) {
+    const dolapAdi = DOLAPLAR[m.dolap]?.ad || "";
     if (m.sonKullanma) {
       const f = gunFarki(m.sonKullanma);
-      if (f < 0) uyarilar.push(`${m.ad} (${DOLAPLAR[m.dolap]}): son kullanma tarihi geçmiş`);
-      else if (f <= 7) uyarilar.push(`${m.ad} (${DOLAPLAR[m.dolap]}): ${f} gün kaldı`);
+      if (f < 0) uyarilar.push(`${kacla(m.ad)} (${dolapAdi}): son kullanma tarihi geçmiş`);
+      else if (f <= 7) uyarilar.push(`${kacla(m.ad)} (${dolapAdi}): ${f} gün kaldı`);
     }
     if (m.altSinir != null && m.miktar <= m.altSinir) {
-      uyarilar.push(`${m.ad} (${DOLAPLAR[m.dolap]}): azalmış, ${m.miktar} ${m.birim} kaldı`);
+      uyarilar.push(`${kacla(m.ad)} (${dolapAdi}): azalmış, ${m.miktar} ${kacla(m.birim)} kaldı`);
     }
   }
-  const u = document.getElementById("uyarilar");
-  u.innerHTML = uyarilar.length
-    ? `<div class="uyari"><h2>Uyarılar</h2>${uyarilar.map(x => `<div>${x}</div>`).join("")}</div>`
+  document.getElementById("uyarilar").innerHTML = uyarilar.length
+    ? `<div class="uyari-kutu"><h2>⚠️ Uyarılar</h2>${uyarilar.map(x => `<div>${x}</div>`).join("")}</div>`
     : "";
+
+  const buDolap = hepsi.filter(x => x.dolap === aktif);
+  const skt7 = buDolap.filter(x => x.sonKullanma && gunFarki(x.sonKullanma) <= 7).length;
+  const az = buDolap.filter(x => x.altSinir != null && x.miktar <= x.altSinir).length;
+  document.getElementById("ozet").innerHTML =
+    `<div><b>${buDolap.length}</b>ürün</div><div><b>${skt7}</b>süresi yakın</div><div><b>${az}</b>azalan</div>`;
 
   const liste = document.getElementById("liste");
   liste.innerHTML = "";
-  for (const m of hepsi.filter(x => x.dolap === aktif)) {
+  const gorunen = buDolap
+    .filter(x => (x.ad || "").toLocaleLowerCase("tr").includes(aramaMetni))
+    .sort((a, b) => (a.sonKullanma || "9999").localeCompare(b.sonKullanma || "9999"));
+
+  if (!gorunen.length) {
+    liste.innerHTML = `<div class="bos"><span>🫙</span>Burada henüz ürün yok.<br>Sağ alttaki + ile ekle.</div>`;
+    return;
+  }
+
+  for (const m of gorunen) {
     const birimFiyat = m.fiyat && m.miktar ? (m.fiyat / m.miktar).toFixed(2) : null;
     const eklenmeTarihi = m.eklenme && m.eklenme.toDate ? m.eklenme.toDate().toLocaleDateString("tr-TR") : "";
+    let etiketler = "";
+    if (m.sonKullanma) {
+      const f = gunFarki(m.sonKullanma);
+      if (f < 0) etiketler += `<span class="etiket kirmizi">Süresi geçti</span>`;
+      else if (f <= 7) etiketler += `<span class="etiket kirmizi">${f} gün kaldı</span>`;
+      else etiketler += `<span class="etiket yesil">SKT ${kacla(m.sonKullanma)}</span>`;
+    }
+    if (m.altSinir != null && m.miktar <= m.altSinir) {
+      etiketler += `<span class="etiket turuncu">Azaldı</span>`;
+    }
     const d = document.createElement("div");
-    d.className = "malzeme";
+    d.className = "kart";
     d.innerHTML = `
-      <div>
-        <strong>${m.ad}</strong> - ${m.miktar} ${m.birim}
+      <div class="emoji">${emojiBul(m.ad)}</div>
+      <div class="bilgi">
+        <strong>${kacla(m.ad)}</strong>
+        <span class="miktar">${kacla(m.miktar)} ${kacla(m.birim)}</span>
+        <div>${etiketler}</div>
         <div class="kucuk">
-          ${m.sonKullanma ? "SKT: " + m.sonKullanma + " · " : ""}
-          ${m.ekleyen || ""}
-          ${eklenmeTarihi ? " · eklendi: " + eklenmeTarihi : ""}
-          ${birimFiyat ? " · birim fiyat: " + birimFiyat : ""}
+          ${kacla(m.ekleyen || "")}${eklenmeTarihi ? " · " + eklenmeTarihi : ""}${birimFiyat ? " · birim " + birimFiyat : ""}
         </div>
       </div>
-      <div class="btnlar">
-        <button data-a="eksilt">-1</button>
-        <button data-a="sil">Sil</button>
+      <div class="islem">
+        <button data-a="eksilt" aria-label="Bir azalt">−1</button>
+        <button data-a="sil" class="sil" aria-label="Sil">🗑️</button>
       </div>`;
     d.querySelector('[data-a="eksilt"]').onclick = () =>
       updateDoc(doc(db, "malzemeler", m.id), { miktar: Math.max(0, m.miktar - 1) });
-    d.querySelector('[data-a="sil"]').onclick = () =>
-      deleteDoc(doc(db, "malzemeler", m.id));
+    d.querySelector('[data-a="sil"]').onclick = () => {
+      if (confirm(`${m.ad} silinsin mi?`)) deleteDoc(doc(db, "malzemeler", m.id));
+    };
     liste.appendChild(d);
   }
 }
+
+// Ekleme penceresi
+const perde = document.getElementById("perde");
+document.getElementById("fab").onclick = () => { perde.classList.add("acik"); document.getElementById("ad").focus(); };
+document.getElementById("iptal").onclick = () => perde.classList.remove("acik");
+perde.onclick = (e) => { if (e.target === perde) perde.classList.remove("acik"); };
+document.getElementById("ad").oninput = (e) => {
+  document.getElementById("emojiOnizleme").textContent = emojiBul(e.target.value);
+};
+document.getElementById("arama").oninput = (e) => {
+  aramaMetni = e.target.value.toLocaleLowerCase("tr");
+  ciz();
+};
 
 document.getElementById("form").onsubmit = async (e) => {
   e.preventDefault();
   const v = id => document.getElementById(id).value;
   await addDoc(collection(db, "malzemeler"), {
     dolap: aktif,
-    ad: v("ad"),
+    ad: v("ad").trim(),
     miktar: Number(v("miktar")),
     birim: v("birim"),
     sonKullanma: v("skt") || null,
@@ -146,6 +377,8 @@ document.getElementById("form").onsubmit = async (e) => {
     eklenme: serverTimestamp()
   });
   e.target.reset();
+  document.getElementById("emojiOnizleme").textContent = "📦";
+  perde.classList.remove("acik");
 };
 
 onSnapshot(collection(db, "malzemeler"), (snap) => {
