@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dolap Takip</title>
+<style>
+  body { font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 22px; }
+  .uyari { background: #fde2e2; border: 1px solid #e07070; padding: 8px; border-radius: 6px; margin-bottom: 12px; }
+  .uyari h2 { margin: 0 0 6px; font-size: 16px; color: #a00; }
+  .sekmeler button { padding: 8px 12px; margin-right: 4px; }
+  .sekmeler button.aktif { background: #333; color: #fff; }
+  form { display: grid; gap: 6px; margin: 12px 0; }
+  input, select, button { padding: 8px; font-size: 16px; }
+  .malzeme { border-bottom: 1px solid #ddd; padding: 8px 0; display: flex; justify-content: space-between; gap: 8px; }
+  .kucuk { color: #666; font-size: 13px; }
+  .btnlar button { margin-left: 4px; }
+</style>
+</head>
+<body>
+<h1 id="baslik">Dolap Takip</h1>
+<div id="uyarilar"></div>
+<div class="sekmeler" id="sekmeler"></div>
+
+<form id="form">
+  <input id="ad" placeholder="Malzeme adı" required>
+  <input id="miktar" type="number" step="any" placeholder="Miktar" required>
+  <select id="birim">
+    <option>adet</option><option>kg</option><option>gr</option><option>litre</option><option>paket</option>
+  </select>
+  <label class="kucuk">Son kullanma tarihi <input id="skt" type="date"></label>
+  <input id="fiyat" type="number" step="any" placeholder="Ödenen tutar (isteğe bağlı)">
+  <input id="altSinir" type="number" step="any" placeholder="Alt sınır (isteğe bağlı)">
+  <button type="submit">Ekle</button>
+</form>
+
+<div id="liste"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// BURAYI KENDİ FIREBASE AYARLARINLA DEĞİŞTİR
+const firebaseConfig = {
+  apiKey: "AIzaSyCduHouiXS341XKoqrmqLGC6xKU8JxaNl4",
+  authDomain: "dolap-takip-app.firebaseapp.com",
+  projectId: "dolap-takip-app",
+  appId: "1:509594249807:web:58bf02964931059d9a583a"
+};
+
+
+const db = getFirestore(initializeApp(firebaseConfig));
+const DOLAPLAR = { buzdolabi: "Buzdolabı", difriz: "Difriz", dolap: "Dolap" };
+
+const params = new URLSearchParams(location.search);
+let aktif = params.get("dolap") in DOLAPLAR ? params.get("dolap") : "buzdolabi";
+let hepsi = [];
+
+// Kim ekliyor? İlk açılışta bir kere sorulur.
+let kullanici = localStorage.getItem("kullanici");
+if (!kullanici) {
+  kullanici = prompt("Adın nedir?") || "Bilinmeyen";
+  localStorage.setItem("kullanici", kullanici);
+}
+
+function sekmeleriCiz() {
+  const el = document.getElementById("sekmeler");
+  el.innerHTML = "";
+  for (const [k, ad] of Object.entries(DOLAPLAR)) {
+    const b = document.createElement("button");
+    b.textContent = ad;
+    if (k === aktif) b.className = "aktif";
+    b.onclick = () => { aktif = k; sekmeleriCiz(); ciz(); };
+    el.appendChild(b);
+  }
+}
+
+function gunFarki(tarihStr) {
+  const bugun = new Date(); bugun.setHours(0,0,0,0);
+  return Math.round((new Date(tarihStr) - bugun) / 86400000);
+}
+
+function ciz() {
+  document.getElementById("baslik").textContent = DOLAPLAR[aktif];
+
+  // Uyarılar tüm dolapları kapsar
+  const uyarilar = [];
+  for (const m of hepsi) {
+    if (m.sonKullanma) {
+      const f = gunFarki(m.sonKullanma);
+      if (f < 0) uyarilar.push(`${m.ad} (${DOLAPLAR[m.dolap]}): son kullanma tarihi geçmiş`);
+      else if (f <= 7) uyarilar.push(`${m.ad} (${DOLAPLAR[m.dolap]}): ${f} gün kaldı`);
+    }
+    if (m.altSinir != null && m.miktar <= m.altSinir) {
+      uyarilar.push(`${m.ad} (${DOLAPLAR[m.dolap]}): azalmış, ${m.miktar} ${m.birim} kaldı`);
+    }
+  }
+  const u = document.getElementById("uyarilar");
+  u.innerHTML = uyarilar.length
+    ? `<div class="uyari"><h2>Uyarılar</h2>${uyarilar.map(x => `<div>${x}</div>`).join("")}</div>`
+    : "";
+
+  const liste = document.getElementById("liste");
+  liste.innerHTML = "";
+  for (const m of hepsi.filter(x => x.dolap === aktif)) {
+    const birimFiyat = m.fiyat && m.miktar ? (m.fiyat / m.miktar).toFixed(2) : null;
+    const eklenmeTarihi = m.eklenme && m.eklenme.toDate ? m.eklenme.toDate().toLocaleDateString("tr-TR") : "";
+    const d = document.createElement("div");
+    d.className = "malzeme";
+    d.innerHTML = `
+      <div>
+        <strong>${m.ad}</strong> - ${m.miktar} ${m.birim}
+        <div class="kucuk">
+          ${m.sonKullanma ? "SKT: " + m.sonKullanma + " · " : ""}
+          ${m.ekleyen || ""}
+          ${eklenmeTarihi ? " · eklendi: " + eklenmeTarihi : ""}
+          ${birimFiyat ? " · birim fiyat: " + birimFiyat : ""}
+        </div>
+      </div>
+      <div class="btnlar">
+        <button data-a="eksilt">-1</button>
+        <button data-a="sil">Sil</button>
+      </div>`;
+    d.querySelector('[data-a="eksilt"]').onclick = () =>
+      updateDoc(doc(db, "malzemeler", m.id), { miktar: Math.max(0, m.miktar - 1) });
+    d.querySelector('[data-a="sil"]').onclick = () =>
+      deleteDoc(doc(db, "malzemeler", m.id));
+    liste.appendChild(d);
+  }
+}
+
+document.getElementById("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value;
+  await addDoc(collection(db, "malzemeler"), {
+    dolap: aktif,
+    ad: v("ad"),
+    miktar: Number(v("miktar")),
+    birim: v("birim"),
+    sonKullanma: v("skt") || null,
+    fiyat: v("fiyat") ? Number(v("fiyat")) : null,
+    altSinir: v("altSinir") ? Number(v("altSinir")) : null,
+    ekleyen: kullanici,
+    eklenme: serverTimestamp()
+  });
+  e.target.reset();
+};
+
+onSnapshot(collection(db, "malzemeler"), (snap) => {
+  hepsi = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  ciz();
+});
+
+sekmeleriCiz();
+</script>
+</body>
+</html>
