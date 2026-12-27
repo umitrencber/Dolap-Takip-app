@@ -81,7 +81,6 @@
   .bos { text-align: center; color: var(--soluk); padding: 40px 0; }
   .bos span { font-size: 48px; display: block; }
 
-  /* Alt sekme çubuğu */
   nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--kart);
     border-top: 1px solid var(--cizgi); display: flex;
@@ -94,7 +93,6 @@
   nav button span { display: block; font-size: 22px; }
   nav button.aktif { color: var(--vurgu); font-weight: 700; }
 
-  /* Ekleme penceresi */
   .fab {
     position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 25;
     width: 58px; height: 58px; border-radius: 50%; border: 0; font-size: 30px;
@@ -126,62 +124,95 @@
     background: none; color: var(--soluk); font-size: 15px; cursor: pointer;
   }
   .emoji-onizleme { font-size: 34px; text-align: center; }
+
+  /* Giriş ekranı */
+  #giris {
+    display: none; min-height: 100vh; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  #giris .kutu {
+    background: var(--kart); border-radius: 22px; padding: 26px 20px; width: 100%;
+    max-width: 380px; box-shadow: var(--golge);
+  }
+  #giris h2 { margin: 0 0 4px; font-size: 24px; text-align: center; }
+  #giris p { margin: 0 0 16px; text-align: center; color: var(--soluk); font-size: 14px; }
+  #girisHata { color: var(--kirmizi); font-size: 14px; text-align: center; min-height: 18px; }
+  .gizli { display: none !important; }
 </style>
 </head>
 <body>
-<div class="kap">
-  <header>
-    <h1 id="baslik">Dolap Takip</h1>
-    <div class="ust-btnlar">
-      <button class="ikon-btn" id="temaBtn" aria-label="Tema değiştir">🌙</button>
-    </div>
-  </header>
-  <div id="uyarilar"></div>
-  <div class="ozet" id="ozet"></div>
-  <input class="arama" id="arama" type="search" placeholder="🔍 Ara...">
-  <div id="liste"></div>
+
+<div id="giris">
+  <div class="kutu">
+    <h2>🧊 Dolap Takip</h2>
+    <p>Devam etmek için giriş yap</p>
+    <form id="girisForm">
+      <input id="eposta" type="email" placeholder="E-posta" autocomplete="username" required>
+      <input id="sifre" type="password" placeholder="Şifre" autocomplete="current-password" required>
+      <div id="girisHata"></div>
+      <button type="submit" class="ana-btn">Giriş yap</button>
+    </form>
+  </div>
 </div>
 
-<button class="fab" id="fab" aria-label="Ürün ekle">+</button>
-<nav id="sekmeler"></nav>
+<div id="uygulama" class="gizli">
+  <div class="kap">
+    <header>
+      <h1 id="baslik">Dolap Takip</h1>
+      <div class="ust-btnlar">
+        <button class="ikon-btn" id="temaBtn" aria-label="Tema değiştir">🌙</button>
+        <button class="ikon-btn" id="cikisBtn" aria-label="Çıkış yap">🚪</button>
+      </div>
+    </header>
+    <div id="uyarilar"></div>
+    <div class="ozet" id="ozet"></div>
+    <input class="arama" id="arama" type="search" placeholder="🔍 Ara...">
+    <div id="liste"></div>
+  </div>
 
-<div class="perde" id="perde">
-  <div class="sayfa">
-    <h3>Yeni ürün</h3>
-    <form id="form">
-      <div class="emoji-onizleme" id="emojiOnizleme">📦</div>
-      <label>Malzeme adı
-        <input id="ad" placeholder="Örn: Süt, Tavuk, Peynir" required autocomplete="off">
-      </label>
-      <div class="iki">
-        <label>Miktar
-          <input id="miktar" type="number" step="any" inputmode="decimal" placeholder="1" required>
+  <button class="fab" id="fab" aria-label="Ürün ekle">+</button>
+  <nav id="sekmeler"></nav>
+
+  <div class="perde" id="perde">
+    <div class="sayfa">
+      <h3>Yeni ürün</h3>
+      <form id="form">
+        <div class="emoji-onizleme" id="emojiOnizleme">📦</div>
+        <label>Malzeme adı
+          <input id="ad" placeholder="Örn: Süt, Tavuk, Peynir" required autocomplete="off">
         </label>
-        <label>Birim
-          <select id="birim">
-            <option>adet</option><option>kg</option><option>gr</option><option>litre</option><option>paket</option>
-          </select>
+        <div class="iki">
+          <label>Miktar
+            <input id="miktar" type="number" step="any" inputmode="decimal" placeholder="1" required>
+          </label>
+          <label>Birim
+            <select id="birim">
+              <option>adet</option><option>kg</option><option>gr</option><option>litre</option><option>paket</option>
+            </select>
+          </label>
+        </div>
+        <label>Son kullanma tarihi
+          <input id="skt" type="date">
         </label>
-      </div>
-      <label>Son kullanma tarihi
-        <input id="skt" type="date">
-      </label>
-      <div class="iki">
-        <label>Ödenen tutar (isteğe bağlı)
-          <input id="fiyat" type="number" step="any" inputmode="decimal">
-        </label>
-        <label>Alt sınır (isteğe bağlı)
-          <input id="altSinir" type="number" step="any" inputmode="decimal">
-        </label>
-      </div>
-      <button type="submit" class="ana-btn">Ekle</button>
-      <button type="button" class="ikinci-btn" id="iptal">Vazgeç</button>
-    </form>
+        <div class="iki">
+          <label>Ödenen tutar (isteğe bağlı)
+            <input id="fiyat" type="number" step="any" inputmode="decimal">
+          </label>
+          <label>Alt sınır (isteğe bağlı)
+            <input id="altSinir" type="number" step="any" inputmode="decimal">
+          </label>
+        </div>
+        <button type="submit" class="ana-btn">Ekle</button>
+        <button type="button" class="ikinci-btn" id="iptal">Vazgeç</button>
+      </form>
+    </div>
   </div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -192,14 +223,16 @@ const firebaseConfig = {
   appId: "1:509594249807:web:58bf02964931059d9a583a"
 };
 
-const db = getFirestore(initializeApp(firebaseConfig));
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
 const DOLAPLAR = {
   buzdolabi: { ad: "Buzdolabı", ikon: "🧊" },
   difriz: { ad: "Difriz", ikon: "❄️" },
   dolap: { ad: "Dolap", ikon: "🗄️" }
 };
 
-// Ürün adından emoji bul
 const EMOJILER = [
   ["süt", "🥛"], ["yoğurt", "🥣"], ["ayran", "🥛"], ["peynir", "🧀"], ["yumurta", "🥚"],
   ["tereyağ", "🧈"], ["tavuk", "🍗"], ["piliç", "🍗"], ["et", "🥩"], ["kıyma", "🥩"],
@@ -217,11 +250,10 @@ const EMOJILER = [
   ["bira", "🍺"], ["şarap", "🍷"], ["salça", "🥫"], ["konserve", "🥫"], ["nohut", "🫘"],
   ["fasulye", "🫘"], ["mercimek", "🫘"], ["ceviz", "🌰"], ["fındık", "🌰"], ["badem", "🌰"]
 ];
+const EMOJI_SIRALI = [...EMOJILER].sort((x, y) => y[0].length - x[0].length);
 function emojiBul(ad) {
   const a = (ad || "").toLocaleLowerCase("tr");
-  // Uzun anahtar kelimeler önce denensin ("meyve suyu" > "su")
-  const sirali = [...EMOJILER].sort((x, y) => y[0].length - x[0].length);
-  for (const [k, e] of sirali) if (a.includes(k)) return e;
+  for (const [k, e] of EMOJI_SIRALI) if (a.includes(k)) return e;
   return "📦";
 }
 
@@ -229,6 +261,8 @@ const params = new URLSearchParams(location.search);
 let aktif = params.get("dolap") in DOLAPLAR ? params.get("dolap") : "buzdolabi";
 let hepsi = [];
 let aramaMetni = "";
+let kullanici = "Bilinmeyen";
+let dinleyiciKapat = null;
 
 // Tema
 let tema = localStorage.getItem("tema")
@@ -244,13 +278,6 @@ document.getElementById("temaBtn").onclick = () => {
   temaUygula();
 };
 temaUygula();
-
-// Kullanıcı
-let kullanici = localStorage.getItem("kullanici");
-if (!kullanici) {
-  kullanici = prompt("Adın nedir?") || "Bilinmeyen";
-  localStorage.setItem("kullanici", kullanici);
-}
 
 function kacla(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -277,7 +304,6 @@ function gunFarki(tarihStr) {
 function ciz() {
   document.getElementById("baslik").textContent = DOLAPLAR[aktif].ikon + " " + DOLAPLAR[aktif].ad;
 
-  // Uyarılar tüm dolapları kapsar
   const uyarilar = [];
   for (const m of hepsi) {
     const dolapAdi = DOLAPLAR[m.dolap]?.ad || "";
@@ -381,12 +407,48 @@ document.getElementById("form").onsubmit = async (e) => {
   perde.classList.remove("acik");
 };
 
-onSnapshot(collection(db, "malzemeler"), (snap) => {
-  hepsi = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  ciz();
-});
+// Giriş ve çıkış
+const girisEkrani = document.getElementById("giris");
+const uygulamaEkrani = document.getElementById("uygulama");
 
-sekmeleriCiz();
+document.getElementById("girisForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const hata = document.getElementById("girisHata");
+  hata.textContent = "";
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      document.getElementById("eposta").value.trim(),
+      document.getElementById("sifre").value
+    );
+  } catch (err) {
+    hata.textContent = "E-posta ya da şifre yanlış.";
+  }
+};
+
+document.getElementById("cikisBtn").onclick = () => {
+  if (confirm("Çıkış yapılsın mı?")) signOut(auth);
+};
+
+onAuthStateChanged(auth, (kisi) => {
+  if (kisi) {
+    kullanici = (kisi.email || "Bilinmeyen").split("@")[0];
+    girisEkrani.style.display = "none";
+    uygulamaEkrani.classList.remove("gizli");
+    if (!dinleyiciKapat) {
+      dinleyiciKapat = onSnapshot(collection(db, "malzemeler"), (snap) => {
+        hepsi = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        ciz();
+      });
+    }
+    sekmeleriCiz();
+  } else {
+    if (dinleyiciKapat) { dinleyiciKapat(); dinleyiciKapat = null; }
+    hepsi = [];
+    uygulamaEkrani.classList.add("gizli");
+    girisEkrani.style.display = "flex";
+  }
+});
 </script>
 </body>
 </html>
